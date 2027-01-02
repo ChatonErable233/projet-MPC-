@@ -95,8 +95,12 @@ class ClosedLoop:
             self.dir, self.plan, self.backup, self.u = d, plan, list(u[1:]), float(u[0])
             self.hold, self.status = False, "ok"
             return True
-        # TODO: failed solve: apply the next input of self.backup with status "backup (<solver status>)", or with no backup left, brake (self.hold) with status "no safe plan (<solver status>)"
-        raise NotImplementedError('TODO: failed solve: apply the next input of self.backup with status "backup (<solver status>)", or with no backup left, brake (self.hold) with status "no safe plan (<solver status>)"')
+        if self.backup:
+            self.u = self.backup.pop(0)
+            self.status = f"backup ({plan.status})"
+        else:
+            self.hold = True
+            self.status = f"no safe plan ({plan.status})"
         return False
 
     def _advance(self, dist: float, d: int) -> None:
